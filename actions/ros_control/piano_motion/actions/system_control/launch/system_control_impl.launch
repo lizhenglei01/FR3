@@ -1,0 +1,23 @@
+<launch>
+  <!-- Real dual-arm hardware and unified MoveIt planning, without camera or
+       easy_handeye nodes. This launch can command physical robot motion. -->
+  <arg name="use_rviz" default="true"/>
+
+  <include file="$(find flexiv_bringup)/launch/rizon_control.launch">
+    <arg name="dual_type" value="dual"/>
+    <arg name="dual_mode" value="unified"/>
+    <arg name="use_rviz" value="false"/>
+  </include>
+
+  <include file="$(find flexiv_moveit_config)/launch/moveit_planning_execution.launch"
+           pass_all_args="true">
+    <arg name="load_robot_description" value="false"/>
+    <arg name="moveit_controller_manager" value="simple"/>
+    <arg name="dual_type" value="dual"/>
+    <arg name="dual_mode" value="unified"/>
+    <arg name="use_rviz" value="false"/>
+  </include>
+
+  <node if="$(arg use_rviz)" name="rviz" pkg="rviz" type="rviz"
+        args="-d $(find dual_arm_robot)/launch/moveit.rviz" output="screen"/>
+</launch>

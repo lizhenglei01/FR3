@@ -1,0 +1,52 @@
+diff --git a/flexiv_hardware/include/flexiv_hardware/flexiv_hardware_interface.h b/flexiv_hardware/include/flexiv_hardware/flexiv_hardware_interface.h
+index 8ab41eb..e26d156 100644
+--- a/flexiv_hardware/include/flexiv_hardware/flexiv_hardware_interface.h
++++ b/flexiv_hardware/include/flexiv_hardware/flexiv_hardware_interface.h
+@@ -51,6 +51,9 @@ public:
+ 
+     void stopGripper();
+ 
++    /** Stop real-time motion and transit the robot to Idle before disconnecting. */
++    void stopRobot();
++
+     /**
+      * @brief Handles the setup functionality for the ROS interface. This
+      * includes parsing ROS parameters, connecting to the robot, and setting up
+diff --git a/flexiv_hardware/src/flexiv_hardware_interface.cpp b/flexiv_hardware/src/flexiv_hardware_interface.cpp
+index 32a2d34..49a6225 100644
+--- a/flexiv_hardware/src/flexiv_hardware_interface.cpp
++++ b/flexiv_hardware/src/flexiv_hardware_interface.cpp
+@@ -35,6 +35,18 @@ void FlexivHardwareInterface::stopGripper() {
+     gripper_->stop();
+ }
+ 
++void FlexivHardwareInterface::stopRobot() {
++    if (!robot_) {
++        return;
++    }
++    try {
++        robot_->stop();
++        ROS_INFO("Robot stopped and transited to Idle before disconnecting.");
++    } catch (const flexiv::Exception& e) {
++        ROS_ERROR("Failed to stop robot cleanly during shutdown: %s", e.what());
++    }
++}
++
+ bool FlexivHardwareInterface::init(
+     ros::NodeHandle& root_nh, ros::NodeHandle& robot_hw_nh)
+ {
+diff --git a/flexiv_hardware/src/flexiv_hardware_interface_node.cpp b/flexiv_hardware/src/flexiv_hardware_interface_node.cpp
+index 4853c57..d3767b6 100644
+--- a/flexiv_hardware/src/flexiv_hardware_interface_node.cpp
++++ b/flexiv_hardware/src/flexiv_hardware_interface_node.cpp
+@@ -93,6 +93,10 @@ int main(int argc, char** argv)
+         rate.sleep();
+     }
+ 
++    // End the RDK real-time command stream cleanly before destroying Robot.
++    // Disconnecting directly from RT_JOINT_POSITION can trigger the robot
++    // server's Timeliness Monitor fault.
++    flexiv_hardware_interface->stopRobot();
+     spinner.stop();
+     // flexiv_hardware_interface->stopGripper();
+     ROS_INFO_STREAM_NAMED("flexiv_hardware_interface", "Shutting down.");

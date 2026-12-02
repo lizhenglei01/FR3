@@ -1,0 +1,10 @@
+<launch>
+  <arg name="execute" default="false"/>
+  <arg name="step" default="true"/>
+  <arg name="home_file" default="$(find piano_motion)/../../../common/home_positions.json"/>
+  <node pkg="piano_motion" type="vertical_preview.py" name="vertical_preview" output="screen">
+    <param name="execute" value="$(arg execute)"/>
+    <param name="step" value="$(arg step)"/>
+    <param name="home_file" value="$(arg home_file)"/>
+  </node>
+</launch>

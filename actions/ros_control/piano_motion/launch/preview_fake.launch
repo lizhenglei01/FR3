@@ -1,0 +1,7 @@
+<launch>
+  <!-- Compatibility entry point; implementation belongs to vertical_pose. -->
+  <arg name="use_rviz" default="true"/>
+  <include file="$(find piano_motion)/actions/vertical_pose/launch/vertical_pose_fake_impl.launch">
+    <arg name="use_rviz" value="$(arg use_rviz)"/>
+  </include>
+</launch>

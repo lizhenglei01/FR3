@@ -1,0 +1,11 @@
+<launch>
+  <!-- Compatibility entry point; implementation belongs to vertical_pose. -->
+  <arg name="execute" default="false"/>
+  <arg name="step" default="true"/>
+  <arg name="home_file" default="$(find piano_motion)/../../../common/home_positions.json"/>
+  <include file="$(find piano_motion)/actions/vertical_pose/launch/vertical_pose_impl.launch">
+    <arg name="execute" value="$(arg execute)"/>
+    <arg name="step" value="$(arg step)"/>
+    <arg name="home_file" value="$(arg home_file)"/>
+  </include>
+</launch>

@@ -1,0 +1,7 @@
+<launch>
+  <!-- Compatibility entry point; implementation belongs to system_control. -->
+  <arg name="use_rviz" default="true"/>
+  <include file="$(find piano_motion)/actions/system_control/launch/system_control_impl.launch">
+    <arg name="use_rviz" value="$(arg use_rviz)"/>
+  </include>
+</launch>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>piano_motion</name>
+  <version>0.1.0</version>
+  <description>Independent ROS actions for the dual Flexiv arm project.</description>
+  <maintainer email="robotpc@example.com">robotpc</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>catkin</buildtool_depend>
+  <depend>rospy</depend>
+  <depend>geometry_msgs</depend>
+  <depend>moveit_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>tf</depend>
+  <depend>visualization_msgs</depend>
+  <depend>moveit_ros_planning_interface</depend>
+  <depend>rviz_visual_tools</depend>
+  <exec_depend>python3-numpy</exec_depend>
+</package>

@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+vendor/flexiv_rdk/build/
+ros_ws/build/
+ros_ws/devel/
+ros_ws/install/
+.codex-home/
+codex-*.tar.gz
+codex-x86_64-unknown-linux-musl
+start-codex.sh

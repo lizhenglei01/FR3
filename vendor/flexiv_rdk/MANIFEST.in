@@ -1,0 +1,3 @@
+include LICENSE
+include SOURCE.md
+include lib_py/flexivrdk.cpython-38-x86_64-linux-gnu.so
