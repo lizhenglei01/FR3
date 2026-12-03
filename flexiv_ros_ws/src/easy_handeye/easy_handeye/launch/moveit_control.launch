@@ -1,0 +1,18 @@
+<launch>
+    <arg name="namespace_prefix" default="rizon_handeyecalibration" />
+
+    <!-- 修改使用的marker size和id的default值 -->
+    <arg name="marker_size" doc="Size of the ArUco marker used, in meters" default="0.1"/>
+    <arg name="marker_id" doc="The ID of the ArUco marker used" default="29"/>
+ 
+    <include file="$(find flexiv_moveit_config)/launch/moveit_control.launch" pass_all_args="true" >
+        <!-- 修改ip -->
+        <!-- <arg name="robot_ip" value="192.168.2.102" />  -->
+        <arg name="robot_ip" value="192.168.2.102" /> 
+        <arg name="local_ip" value="192.168.2.200" />
+        <arg name="rizon_type" value="rizon4mr" />
+
+    </include>
+ 
+ 
+</launch>

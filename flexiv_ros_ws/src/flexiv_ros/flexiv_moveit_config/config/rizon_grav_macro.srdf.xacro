@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="rizon_srdf" params="name prefix">
+        <group name="${prefix}${name}_arm">
+            <chain base_link="${prefix}base_link" tip_link="${prefix}flange" />
+        </group>
+
+        <group name="${prefix}${name}_grav">
+            <joint name="${prefix}rizon_grav_joint"/>
+            <joint name="${prefix}closed_fingers_tcp_joint"/>
+            <joint name="${prefix}finger_width_joint"/>
+            <joint name="${prefix}left_inner_knuckle_joint"/>
+            <joint name="${prefix}left_outer_knuckle_joint"/>
+            <joint name="${prefix}left_inner_finger_joint"/>
+            <joint name="${prefix}left_inner_finger_pad_joint"/>
+            <joint name="${prefix}left_finger_tcp_joint"/>
+            <joint name="${prefix}open_fingers_tcp_joint"/>
+            <joint name="${prefix}right_inner_knuckle_joint"/>
+            <joint name="${prefix}right_outer_knuckle_joint"/>
+            <joint name="${prefix}right_inner_finger_joint"/>
+            <joint name="${prefix}right_inner_finger_pad_joint"/>
+            <joint name="${prefix}right_finger_tcp_joint"/>
+        </group>
+
+        <group_state name="${prefix}home" group="${prefix}${name}_arm">
+            <joint name="${prefix}joint1" value="0"/>
+            <joint name="${prefix}joint2" value="${-2*pi/9}"/>
+            <joint name="${prefix}joint3" value="0"/>
+            <joint name="${prefix}joint4" value="${pi/2}"/>
+            <joint name="${prefix}joint5" value="${20*pi/180}"/>
+            <joint name="${prefix}joint6" value="${2*pi/9}"/>
+            <joint name="${prefix}joint7" value="${35*pi/180}"/>
+        </group_state>
+
+        <group_state name="${prefix}vertical_home" group="${prefix}${name}_arm">
+            <joint name="${prefix}joint1" value="0"/>
+            <joint name="${prefix}joint2" value="${-2*pi/9}"/>
+            <joint name="${prefix}joint3" value="0"/>
+            <joint name="${prefix}joint4" value="${pi/2}"/>
+            <joint name="${prefix}joint5" value="${100*pi/180}"/>
+            <joint name="${prefix}joint6" value="${-10*pi/180}"/>
+            <joint name="${prefix}joint7" value="${5*pi/180}"/>
+        </group_state>
+
+        <group_state name="${prefix}pan_home" group="${prefix}${name}_arm">
+            <joint name="${prefix}joint1" value="0"/>
+            <joint name="${prefix}joint2" value="0"/>
+            <joint name="${prefix}joint3" value="${30*pi/180}"/>
+            <joint name="${prefix}joint4" value="${pi/2}"/>
+            <joint name="${prefix}joint5" value="${15*pi/180}"/>
+            <joint name="${prefix}joint6" value="${10*pi/180}"/>
+            <joint name="${prefix}joint7" value="${75*pi/180}"/>
+        </group_state>
+        
+        <group_state name="${prefix}close" group="${prefix}${name}_grav">
+            <joint name="${prefix}finger_width_joint" value="0.01"/>
+        </group_state>
+        <group_state name="${prefix}open" group="${prefix}${name}_grav">
+            <joint name="${prefix}finger_width_joint" value="0.09"/>
+        </group_state>
+        <end_effector name="${prefix}${name}_grav" parent_link="${prefix}flange" group="${prefix}${name}_grav" parent_group="${prefix}${name}_arm"/>
+        <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="${prefix}base_link"/>
+        <passive_joint name="${prefix}left_inner_knuckle_joint"/>
+        <passive_joint name="${prefix}left_outer_knuckle_joint"/>
+        <passive_joint name="${prefix}left_inner_finger_joint"/>
+        <passive_joint name="${prefix}right_inner_knuckle_joint"/>
+        <passive_joint name="${prefix}right_outer_knuckle_joint"/>
+        <passive_joint name="${prefix}right_inner_finger_joint"/>
+
+
+        <disable_collisions link1="${prefix}base_link" link2="${prefix}link1" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}base_link" link2="${prefix}link2" reason="Never"/>
+        <disable_collisions link1="${prefix}base_link" link2="${prefix}link3" reason="Never"/>
+        <disable_collisions link1="${prefix}base_link" link2="${prefix}link4" reason="Never"/>
+
+        <disable_collisions link1="${prefix}grav_base_link" link2="${prefix}left_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}grav_base_link" link2="${prefix}link5" reason="Never"/>
+        <disable_collisions link1="${prefix}grav_base_link" link2="${prefix}link6" reason="Never"/>
+        <disable_collisions link1="${prefix}grav_base_link" link2="${prefix}link7" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}grav_base_link" link2="${prefix}right_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}left_finger_tip" link2="${prefix}link5" reason="Never"/>
+        <disable_collisions link1="${prefix}left_finger_tip" link2="${prefix}link6" reason="Never"/>
+        <disable_collisions link1="${prefix}left_finger_tip" link2="${prefix}link7" reason="Never"/>
+        <disable_collisions link1="${prefix}left_finger_tip" link2="${prefix}right_finger_tip" reason="Never"/>
+
+
+
+        <disable_collisions link1="${prefix}link1" link2="${prefix}link2" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}link1" link2="${prefix}link3" reason="Never"/>
+        <disable_collisions link1="${prefix}link1" link2="${prefix}link4" reason="Never"/>
+        <disable_collisions link1="${prefix}link2" link2="${prefix}link3" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}link2" link2="${prefix}link4" reason="Never"/>
+        <disable_collisions link1="${prefix}link2" link2="${prefix}link5" reason="Never"/>
+        <disable_collisions link1="${prefix}link3" link2="${prefix}link4" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}link3" link2="${prefix}link5" reason="Never"/>
+        <disable_collisions link1="${prefix}link3" link2="${prefix}link6" reason="Never"/>
+        <disable_collisions link1="${prefix}link3" link2="${prefix}link7" reason="Never"/>
+        <disable_collisions link1="${prefix}link4" link2="${prefix}link5" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}link4" link2="${prefix}link6" reason="Never"/>
+        <disable_collisions link1="${prefix}link4" link2="${prefix}link7" reason="Never"/>
+        <disable_collisions link1="${prefix}link5" link2="${prefix}link6" reason="Adjacent"/>
+        <disable_collisions link1="${prefix}link6" link2="${prefix}link7" reason="Adjacent"/>
+
+        <disable_collisions link1="${prefix}link5" link2="${prefix}right_finger_tip" reason="Never"/>
+        <disable_collisions link1="${prefix}link6" link2="${prefix}right_finger_tip" reason="Never"/>
+        <disable_collisions link1="${prefix}link7" link2="${prefix}right_finger_tip" reason="Never"/>
+    </xacro:macro>
+</robot>

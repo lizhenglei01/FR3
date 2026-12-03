@@ -1,0 +1,1 @@
+catkin_make --pkg=dual_arm_robot

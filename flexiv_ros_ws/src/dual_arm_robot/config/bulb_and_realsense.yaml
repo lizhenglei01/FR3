@@ -1,0 +1,38 @@
+# compensation_lamp:
+#   x: -0.088
+#   y: -0.04
+#   z: 0.095
+compensation_lamp:
+  x: 0
+  y: 0
+  z: 0
+compensation_base:
+  x: -0.088
+  y: -0.04
+  z: 0.162
+compensation_pan:
+  x: -0.10
+  y: -0.17
+  z: -0.04
+compensation_loop:
+  x: -0.088
+  y: -0.030
+  z: 0.1
+compensation_sponge:
+  x: -0.088
+  y: -0.035
+  z: 0.02
+compensation_right:
+  x: -0.11
+  y: -0.03
+  z: 0.14
+compensation_left:
+  x: -0.11
+  y: -0.03
+  z: 0.09
+
+debug_type: true
+robot_name: "l_rizon"
+# robot_type: "r_"
+ # robot_type: "l_", "r_", "dual"
+

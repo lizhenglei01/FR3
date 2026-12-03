@@ -1,0 +1,21 @@
+controller_list:
+  - name: fake_rizon_arm_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - joint5
+      - joint6
+      - joint7
+  - name: fake_rizon_grav_controller
+    type: $(arg fake_execution_type)
+    joints:
+      - finger_width_joint
+initial:  # Define initial robot poses per group
+  - group: r_rizon_arm
+    pose: home
+  - group: r_rizon_grav
+    pose: open
+

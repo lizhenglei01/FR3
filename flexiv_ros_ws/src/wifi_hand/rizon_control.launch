@@ -1,0 +1,4 @@
+<?xml version="1.0"?>
+<launch>
+        <node pkg="wifi_service" type="wifi_node" name="talker1" args="192.168.2.200 35000 roscontrol forcecontrol forceangle forcestrategy datefeedback" output="screen" />
+</launch>

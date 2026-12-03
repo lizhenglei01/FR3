@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- <arg name="robot_ip" doc="IP address of the robot server (remote)."/> -->
+    <arg name="local_ip" value="192.168.2.200" doc="IP address of the workstation PC (local)."/>
+
+    <!-- 在这里修改镜像臂 -->
+    <!-- 在这里试一下改成rizon10和rizon4mr看 -->
+    <arg name="rizon_type" default="rizon4" doc="Type of the Flexiv Rizon robot" />
+
+    <arg name="dual_type" default="right"/>
+    <arg name="dual_mode" default="separate"/>
+
+
+    <arg name="controllers_file" default="$(find flexiv_bringup)/config/rizon_controllers.yaml" doc="YAML file with the controllers configuration."/>
+    
+    <!-- 这里应该是控制器，应该可以改成力控模式 -->
+    <!-- <arg name="controllers" default="joint_state_controller r_position_joint_trajectory_controller l_position_joint_trajectory_controller" /> gripper_command_controller finger_width_controller -->
+    <arg name="use_rviz" default="true" />
+
+    <!-- Load URDF -->
+    <param name="robot_description" command="$(find xacro)/xacro '$(find flexiv_description)/urdf/rizon.urdf.xacro' dual_type:=$(arg dual_type) dual_mode:=$(arg dual_mode)"/>
+
+    <!-- Load hardware interface -->
+    <group if="$(eval arg('dual_type') == 'right' or arg('dual_type') == 'dual')" ns="right_arm">
+        <node name="r_flexiv_hardware_interface" pkg="flexiv_hardware" type="flexiv_hardware_interface_node" output="screen">
+            <remap from="/right_arm/joint_states" to="/joint_states"/>
+            <param name="robot_ip" type="str" value="192.168.2.102"/>
+            <param name="local_ip" type="str" value="$(arg local_ip)"/>
+        </node>
+        <arg name="controllers" default="joint_state_controller r_position_joint_trajectory_controller " /> <!--选择位置控制器或者阻抗控制器 r_joint_impedance_controller-->
+        <node name="ros_control_controller_manager" pkg="controller_manager" type="spawner" respawn="false" output="screen" args="$(arg controllers)" />
+    </group>
+
+
+    <group if="$(eval arg('dual_type') == 'left' or arg('dual_type') == 'dual')" ns="left_arm">
+        <node name="l_flexiv_hardware_interface" pkg="flexiv_hardware" type="flexiv_hardware_interface_node" output="screen">
+            <remap from="/left_arm/joint_states" to="/joint_states"/>
+            <param name="robot_ip" type="str" value="192.168.2.101"/>
+            <param name="local_ip" type="str" value="$(arg local_ip)"/>
+        </node>
+        <arg name="controllers" default="joint_state_controller l_position_joint_trajectory_controller" />
+        <node name="ros_control_controller_manager" pkg="controller_manager" type="spawner" respawn="false" output="screen" args="$(arg controllers)" />
+    </group>
+
+
+    <!-- Load controller settings -->
+    <rosparam command="load" file="$(arg controllers_file)" subst_value="true" />
+
+    <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" output="screen"/>
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find flexiv_description)/rviz/view_rizon.rviz" respawn="false" if="$(arg use_rviz)"/>
+</launch>

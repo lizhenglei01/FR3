@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<launch>
+  
+  <include file="$(dirname)/moveit_control.launch" pass_all_args="true" >
+    <arg name="robot_ip" value="127.0.0.1"/>
+    <arg name="local_ip" value="115.154.239.135"/>
+  </include>
+
+</launch>

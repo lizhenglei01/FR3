@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 启动机械臂控制节点 -->
+  <include file="$(dirname)/moveit_control.launch" pass_all_args="true" >
+    <arg name="dual_type" value="dual" />
+    <arg name="dual_mode" value="unified" />
+    <!-- <arg name="dual_mode" value="separate" />  -->
+  </include>
+  
+  <!-- <node pkg="rs_yolo" name="rs_yolo" type="cloth_pub.py" output="screen">
+  </node> -->
+
+  <rosparam file="$(find dual_arm_robot)/config/bulb_and_realsense.yaml" command="load" />
+
+  <!-- Launch MoveIt planning-->
+  <node name="cloth_demo" pkg="dual_arm_robot" type="cloth" respawn="false" output="screen">
+  </node>
+
+  <include file="$(find easy_handeye)/launch/publish.launch" >
+      <arg name="namespace_prefix" default="rizon_handeyecalibration_right" />
+      <arg name="eye_on_hand" value="false" />
+  </include>
+  <include file="$(find easy_handeye)/launch/publish.launch" >
+      <arg name="namespace_prefix" default="rizon_handeyecalibration_left" />
+      <arg name="eye_on_hand" value="false" />
+  </include>
+
+
+</launch>

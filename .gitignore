@@ -9,3 +9,14 @@ ros_ws/install/
 codex-*.tar.gz
 codex-x86_64-unknown-linux-musl
 start-codex.sh
+flexiv_ros_ws/**/.git
+flexiv_ros_ws/**/.vscode/
+flexiv_ros_ws/**/build/
+flexiv_ros_ws/**/devel/
+flexiv_ros_ws/**/install/
+flexiv_ros_ws/**/Log/
+flexiv_ros_ws/**/log/
+flexiv_ros_ws/**/logs/
+flexiv_ros_ws/**/.obj-*/
+flexiv_ros_ws/**/.debhelper/
+flexiv_ros_ws/**/.~lock.*

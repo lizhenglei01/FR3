@@ -1,0 +1,6 @@
+build/*
+devel/*
+scripts/video_record
+__pycache__
+*.pt
+!lamp.pt

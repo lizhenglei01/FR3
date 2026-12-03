@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="rizon">
+
+    <!-- robot name parameter -->
+    <xacro:arg name="name" default="rizon"/>
+    <!-- parameters -->
+    <xacro:arg name="prefix" default="" />
+    <xacro:arg name="dual_type" default="dual"/>
+    <!-- 表示双臂模式是集中控制还是分开控制,默认是分开控制,参数为separate和unified -->
+    <xacro:arg name="dual_mode" default="separate"/> 
+
+    <!-- 只有写成一个文件才能实现传参的if判断 -->
+    <xacro:include filename="$(find flexiv_moveit_config)/config/rizon_robot.srdf.xacro"/>
+    <xacro:rizon_robot_srdf dual_type="$(arg dual_type)" dual_mode="$(arg dual_mode)"/>
+</robot>

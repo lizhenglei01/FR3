@@ -1,0 +1,7 @@
+build/*
+devel/*
+Log/*
+*.zip
+useless/*
+src/Log/*
+# src/*/*

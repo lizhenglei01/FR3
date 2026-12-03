@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+    <xacro:macro name="rizon_robot_srdf" params="dual_type dual_mode">
+        <xacro:if value="${dual_mode=='separate'}">
+            <xacro:include filename="$(find flexiv_moveit_config)/config/rizon_grav_macro.srdf.xacro"/>
+            <xacro:if value="${dual_type=='right' or dual_type=='dual'}">
+                <xacro:rizon_srdf name="rizon" prefix="r_"/>
+            </xacro:if>
+            <xacro:if value="${dual_type=='left' or dual_type=='dual'}">
+                <xacro:rizon_srdf name="rizon" prefix="l_"/>
+            </xacro:if>
+        </xacro:if>
+        <xacro:if value="${dual_mode=='unified'}">
+            <xacro:include filename="$(find flexiv_moveit_config)/config/dual_rizon_grav_macro.srdf.xacro"/>
+            <xacro:rizon_srdf name="rizon" prefix="dual_"/>
+        </xacro:if>
+
+    </xacro:macro>
+
+</robot>

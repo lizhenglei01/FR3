@@ -1,0 +1,247 @@
+# Settings for ros_control control loop
+hardware_control_loop:
+  loop_hz: &loop_hz 1000
+
+# Settings for ros_control hardware interface
+right_arm:
+  r_flexiv_hardware_interface:
+    joints: &r_robot_joints
+      - r_joint1
+      - r_joint2
+      - r_joint3
+      - r_joint4
+      - r_joint5
+      - r_joint6
+      - r_joint7
+    grav_joint_name: "r_finger_width_joint"
+
+  joint_state_controller:
+    type: joint_state_controller/JointStateController
+    publish_rate: *loop_hz
+
+  # 使用位置控制时请取消注释
+  r_position_joint_trajectory_controller:
+    type: position_controllers/JointTrajectoryController
+    joints: *r_robot_joints
+    constraints:
+      goal_time: 0.5
+      stopped_velocity_tolerance: 0.01
+      r_joint1: { goal: 0.05}
+      r_joint2: { goal: 0.05}
+      r_joint3: { goal: 0.05}
+      r_joint4: { goal: 0.05}
+      r_joint5: { goal: 0.05}
+      r_joint6: { goal: 0.05}
+      r_joint7: { goal: 0.05}
+    stop_trajectory_duration: 0.5
+    state_publish_rate: 100.0
+    action_monitor_rate: 20.0
+
+  # 使用关节阻抗控制时请取消注释
+  # r_joint_impedance_controller:
+  #   type: flexiv_controllers/JointImpedanceController
+  #   joints: *r_robot_joints
+  #   k_p:
+  #     - 1500.0
+  #     - 1500.0
+  #     - 400.0
+  #     - 400.0
+  #     - 100.0
+  #     - 100.0
+  #     - 100.0
+  #   k_d:
+  #     - 80.0
+  #     - 80.0
+  #     - 40.0
+  #     - 40.0
+  #     - 8.0
+  #     - 8.0
+  #     - 8.0
+  #   k_i:
+  #     - 800.0
+  #     - 800.0
+  #     - 400.0
+  #     - 400.0
+  #     - 80.0
+  #     - 80.0
+  #     - 80.0
+
+  # r_joint_impedance_controller:
+  #   type: flexiv_controllers/JointImpedanceController
+  #   joints: *r_robot_joints
+  #   k_p:
+  #     - 3000.0
+  #     - 3000.0
+  #     - 800.0
+  #     - 800.0
+  #     - 200.0
+  #     - 200.0
+  #     - 200.0
+  #   k_d:
+  #     - 80.0
+  #     - 80.0
+  #     - 40.0
+  #     - 40.0
+  #     - 8.0
+  #     - 8.0
+  #     - 8.0
+
+  r_finger_width_controller:
+    type: position_controllers/JointTrajectoryController
+    joints:
+      - r_finger_width_joint
+    gains:
+      r_finger_width_joint:
+        p: 100
+        d: 1
+        i: 1
+        i_clamp: 1
+
+# Settings for ros_control hardware interface
+left_arm:
+  l_flexiv_hardware_interface:
+    joints: &l_robot_joints
+      - l_joint1
+      - l_joint2
+      - l_joint3
+      - l_joint4
+      - l_joint5
+      - l_joint6
+      - l_joint7
+    grav_joint_name: "l_finger_width_joint"
+
+  joint_state_controller:
+    type: joint_state_controller/JointStateController
+    publish_rate: *loop_hz
+
+
+  l_position_joint_trajectory_controller:
+    type: position_controllers/JointTrajectoryController
+    joints: *l_robot_joints
+    constraints:
+      goal_time: 0.5
+      stopped_velocity_tolerance: 0.01
+      l_joint1: { goal: 0.05}
+      l_joint2: { goal: 0.05}
+      l_joint3: { goal: 0.05}
+      l_joint4: { goal: 0.05}
+      l_joint5: { goal: 0.05}
+      l_joint6: { goal: 0.05}
+      l_joint7: { goal: 0.05}
+    stop_trajectory_duration: 0.5
+    state_publish_rate: 100.0
+    action_monitor_rate: 20.0
+
+  l_finger_width_controller:
+    type: position_controllers/JointTrajectoryController
+    joints:
+      - l_finger_width_joint
+    gains:
+      l_finger_width_joint:
+        p: 100
+        d: 1
+        i: 1
+        i_clamp: 1
+
+# # Settings for ros_control hardware interface
+# dual_arm:
+#   dual_flexiv_hardware_interface:
+#     joints: &dual_robot_joints
+#       - l_joint1
+#       - l_joint2
+#       - l_joint3
+#       - l_joint4
+#       - l_joint5
+#       - l_joint6
+#       - l_joint7
+#       - r_joint1
+#       - r_joint2
+#       - r_joint3
+#       - r_joint4
+#       - r_joint5
+#       - r_joint6
+#       - r_joint7
+#     grav_joint_name: "l_finger_width_joint"
+
+#   joint_state_controller:
+#     type: joint_state_controller/JointStateController
+#     publish_rate: *loop_hz
+
+
+#   dual_position_joint_trajectory_controller:
+#     type: position_controllers/JointTrajectoryController
+#     joints: *dual_robot_joints
+#     constraints:
+#       goal_time: 0.5
+#       stopped_velocity_tolerance: 0.01
+#       l_joint1: { goal: 0.05}
+#       l_joint2: { goal: 0.05}
+#       l_joint3: { goal: 0.05}
+#       l_joint4: { goal: 0.05}
+#       l_joint5: { goal: 0.05}
+#       l_joint6: { goal: 0.05}
+#       l_joint7: { goal: 0.05}
+#       r_joint1: { goal: 0.05}
+#       r_joint2: { goal: 0.05}
+#       r_joint3: { goal: 0.05}
+#       r_joint4: { goal: 0.05}
+#       r_joint5: { goal: 0.05}
+#       r_joint6: { goal: 0.05}
+#       r_joint7: { goal: 0.05}
+#     stop_trajectory_duration: 0.5
+#     state_publish_rate: 100.0
+#     action_monitor_rate: 20.0
+
+#   l_finger_width_controller:
+#     type: position_controllers/JointTrajectoryController
+#     joints:
+#       - l_finger_width_joint
+#     gains:
+#       r_finger_width_joint:
+#         p: 100
+#         d: 1
+#         i: 1
+#         i_clamp: 1
+
+        
+
+  
+        
+# joint_impedance_controller:
+#   type: flexiv_controllers/JointImpedanceController
+#   joints: *r_robot_joints
+#   k_p:
+#     - 3000.0
+#     - 3000.0
+#     - 800.0
+#     - 800.0
+#     - 200.0
+#     - 200.0
+#     - 200.0
+#   k_d:
+#     - 80.0
+#     - 80.0
+#     - 40.0
+#     - 40.0
+#     - 8.0
+#     - 8.0
+#     - 8.0
+
+
+
+
+# gripper_command_controller:
+#   type: flexiv_controllers/FingerWidthController
+#   joints: 
+#     - r_finger_width_joint
+#     - l_finger_width_joint
+
+
+
+
+# grav_position_controllers:
+#   type: position_controllers/JointTrajectoryController
+#   joints:
+#     []
+#   gains:
+#     {}

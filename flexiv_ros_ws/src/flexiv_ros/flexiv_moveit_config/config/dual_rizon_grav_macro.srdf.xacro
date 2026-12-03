@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="rizon_srdf" params="name prefix">
+        
+        <group name="r_rizon_arm">
+            <chain base_link="r_base_link" tip_link="r_flange" />
+        </group>
+
+        <group name="l_rizon_arm">
+            <chain base_link="l_base_link" tip_link="l_flange" />
+        </group>
+
+        <group name="dual_rizon_arm">
+            <group name="r_rizon_arm"/>
+            <group name="l_rizon_arm"/>
+        </group>
+        
+        <group name="r_rizon_grav">
+            <joint name="r_rizon_grav_joint"/>
+            <joint name="r_closed_fingers_tcp_joint"/>
+            <joint name="r_finger_width_joint"/>
+            <joint name="r_left_inner_knuckle_joint"/>
+            <joint name="r_left_outer_knuckle_joint"/>
+            <joint name="r_left_inner_finger_joint"/>
+            <joint name="r_left_inner_finger_pad_joint"/>
+            <joint name="r_left_finger_tcp_joint"/>
+            <joint name="r_open_fingers_tcp_joint"/>
+            <joint name="r_right_inner_knuckle_joint"/>
+            <joint name="r_right_outer_knuckle_joint"/>
+            <joint name="r_right_inner_finger_joint"/>
+            <joint name="r_right_inner_finger_pad_joint"/>
+            <joint name="r_right_finger_tcp_joint"/>
+        </group>
+
+        <group name="l_rizon_grav">
+            <joint name="l_rizon_grav_joint"/>
+            <joint name="l_closed_fingers_tcp_joint"/>
+            <joint name="l_finger_width_joint"/>
+            <joint name="l_left_inner_knuckle_joint"/>
+            <joint name="l_left_outer_knuckle_joint"/>
+            <joint name="l_left_inner_finger_joint"/>
+            <joint name="l_left_inner_finger_pad_joint"/>
+            <joint name="l_left_finger_tcp_joint"/>
+            <joint name="l_open_fingers_tcp_joint"/>
+            <joint name="l_right_inner_knuckle_joint"/>
+            <joint name="l_right_outer_knuckle_joint"/>
+            <joint name="l_right_inner_finger_joint"/>
+            <joint name="l_right_inner_finger_pad_joint"/>
+            <joint name="l_right_finger_tcp_joint"/>
+        </group>
+
+        <group_state name="dual_home" group="dual_rizon_arm">
+            <joint name="r_joint1" value="0"/>
+            <joint name="r_joint2" value="${-2*pi/9}"/>
+            <joint name="r_joint3" value="0"/>
+            <joint name="r_joint4" value="${pi/2}"/>
+            <joint name="r_joint5" value="${20*pi/180}"/>
+            <joint name="r_joint6" value="${2*pi/9}"/>
+            <joint name="r_joint7" value="${35*pi/180}"/>
+            <joint name="l_joint1" value="0"/>
+            <joint name="l_joint2" value="${-2*pi/9}"/>
+            <joint name="l_joint3" value="0"/>
+            <joint name="l_joint4" value="${pi/2}"/>
+            <joint name="l_joint5" value="${20*pi/180}"/>
+            <joint name="l_joint6" value="${2*pi/9}"/>
+            <joint name="l_joint7" value="${-10*pi/180}"/>
+        </group_state>
+
+        <group_state name="r_home" group="r_rizon_arm">
+            <joint name="r_joint1" value="0"/>
+            <joint name="r_joint2" value="${-2*pi/9}"/>
+            <joint name="r_joint3" value="0"/>
+            <joint name="r_joint4" value="${pi/2}"/>
+            <joint name="r_joint5" value="${20*pi/180}"/>
+            <joint name="r_joint6" value="${2*pi/9}"/>
+            <joint name="r_joint7" value="${35*pi/180}"/>
+        </group_state>
+
+        <group_state name="l_home" group="l_rizon_arm">
+            <joint name="l_joint1" value="0"/>
+            <joint name="l_joint2" value="${-2*pi/9}"/>
+            <joint name="l_joint3" value="0"/>
+            <joint name="l_joint4" value="${pi/2}"/>
+            <joint name="l_joint5" value="${20*pi/180}"/>
+            <joint name="l_joint6" value="${2*pi/9}"/>
+            <joint name="l_joint7" value="${-10*pi/180}"/>
+        </group_state>
+
+        <end_effector name="r_rizon_grav" parent_link="r_flange" group="r_rizon_grav" parent_group="r_rizon_arm"/>
+        <end_effector name="l_rizon_grav" parent_link="l_flange" group="l_rizon_grav" parent_group="l_rizon_arm"/>
+
+        <virtual_joint name="r_virtual_joint" type="fixed" parent_frame="world" child_link="r_base_link"/>
+        <passive_joint name="r_left_inner_knuckle_joint"/>
+        <passive_joint name="r_left_outer_knuckle_joint"/>
+        <passive_joint name="r_left_inner_finger_joint"/>
+        <passive_joint name="r_right_inner_knuckle_joint"/>
+        <passive_joint name="r_right_outer_knuckle_joint"/>
+        <passive_joint name="r_right_inner_finger_joint"/>
+        
+
+        <disable_collisions link1="r_base_link" link2="r_link1" reason="Adjacent"/>
+        <disable_collisions link1="r_base_link" link2="r_link2" reason="Never"/>
+        <disable_collisions link1="r_base_link" link2="r_link3" reason="Never"/>
+        <disable_collisions link1="r_base_link" link2="r_link4" reason="Never"/>
+
+        <disable_collisions link1="r_grav_base_link" link2="r_left_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="r_grav_base_link" link2="r_link5" reason="Never"/>
+        <disable_collisions link1="r_grav_base_link" link2="r_link6" reason="Never"/>
+        <disable_collisions link1="r_grav_base_link" link2="r_link7" reason="Adjacent"/>
+        <disable_collisions link1="r_grav_base_link" link2="r_right_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="r_left_finger_tip" link2="r_link5" reason="Never"/>
+        <disable_collisions link1="r_left_finger_tip" link2="r_link6" reason="Never"/>
+        <disable_collisions link1="r_left_finger_tip" link2="r_link7" reason="Never"/>
+        <disable_collisions link1="r_left_finger_tip" link2="r_right_finger_tip" reason="Never"/>
+
+        <disable_collisions link1="r_link1" link2="r_link2" reason="Adjacent"/>
+        <disable_collisions link1="r_link1" link2="r_link3" reason="Never"/>
+        <disable_collisions link1="r_link1" link2="r_link4" reason="Never"/>
+        <disable_collisions link1="r_link2" link2="r_link3" reason="Adjacent"/>
+        <disable_collisions link1="r_link2" link2="r_link4" reason="Never"/>
+        <disable_collisions link1="r_link2" link2="r_link5" reason="Never"/>
+        <disable_collisions link1="r_link3" link2="r_link4" reason="Adjacent"/>
+        <disable_collisions link1="r_link3" link2="r_link5" reason="Never"/>
+        <disable_collisions link1="r_link3" link2="r_link6" reason="Never"/>
+        <disable_collisions link1="r_link3" link2="r_link7" reason="Never"/>
+        <disable_collisions link1="r_link4" link2="r_link5" reason="Adjacent"/>
+        <disable_collisions link1="r_link4" link2="r_link6" reason="Never"/>
+        <disable_collisions link1="r_link4" link2="r_link7" reason="Never"/>
+        <disable_collisions link1="r_link5" link2="r_link6" reason="Adjacent"/>
+        <disable_collisions link1="r_link6" link2="r_link7" reason="Adjacent"/>
+
+        <disable_collisions link1="r_link5" link2="r_right_finger_tip" reason="Never"/>
+        <disable_collisions link1="r_link6" link2="r_right_finger_tip" reason="Never"/>
+        <disable_collisions link1="r_link7" link2="r_right_finger_tip" reason="Never"/>
+
+        <virtual_joint name="l_virtual_joint" type="fixed" parent_frame="world" child_link="l_base_link"/>
+        <passive_joint name="l_left_inner_knuckle_joint"/>
+        <passive_joint name="l_left_outer_knuckle_joint"/>
+        <passive_joint name="l_left_inner_finger_joint"/>
+        <passive_joint name="l_right_inner_knuckle_joint"/>
+        <passive_joint name="l_right_outer_knuckle_joint"/>
+        <passive_joint name="l_right_inner_finger_joint"/>
+
+        <disable_collisions link1="l_base_link" link2="l_link1" reason="Adjacent"/>
+        <disable_collisions link1="l_base_link" link2="l_link2" reason="Never"/>
+        <disable_collisions link1="l_base_link" link2="l_link3" reason="Never"/>
+        <disable_collisions link1="l_base_link" link2="l_link4" reason="Never"/>
+
+        <disable_collisions link1="l_grav_base_link" link2="l_left_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="l_grav_base_link" link2="l_link5" reason="Never"/>
+        <disable_collisions link1="l_grav_base_link" link2="l_link6" reason="Never"/>
+        <disable_collisions link1="l_grav_base_link" link2="l_link7" reason="Adjacent"/>
+        <disable_collisions link1="l_grav_base_link" link2="l_right_finger_tip" reason="Adjacent"/>
+        <disable_collisions link1="l_left_finger_tip" link2="l_link5" reason="Never"/>
+        <disable_collisions link1="l_left_finger_tip" link2="l_link6" reason="Never"/>
+        <disable_collisions link1="l_left_finger_tip" link2="l_link7" reason="Never"/>
+        <disable_collisions link1="l_left_finger_tip" link2="l_right_finger_tip" reason="Never"/>
+
+        <disable_collisions link1="l_link1" link2="l_link2" reason="Adjacent"/>
+        <disable_collisions link1="l_link1" link2="l_link3" reason="Never"/>
+        <disable_collisions link1="l_link1" link2="l_link4" reason="Never"/>
+        <disable_collisions link1="l_link2" link2="l_link3" reason="Adjacent"/>
+        <disable_collisions link1="l_link2" link2="l_link4" reason="Never"/>
+        <disable_collisions link1="l_link2" link2="l_link5" reason="Never"/>
+        <disable_collisions link1="l_link3" link2="l_link4" reason="Adjacent"/>
+        <disable_collisions link1="l_link3" link2="l_link5" reason="Never"/>
+        <disable_collisions link1="l_link3" link2="l_link6" reason="Never"/>
+        <disable_collisions link1="l_link3" link2="l_link7" reason="Never"/>
+        <disable_collisions link1="l_link4" link2="l_link5" reason="Adjacent"/>
+        <disable_collisions link1="l_link4" link2="l_link6" reason="Never"/>
+        <disable_collisions link1="l_link4" link2="l_link7" reason="Never"/>
+        <disable_collisions link1="l_link5" link2="l_link6" reason="Adjacent"/>
+        <disable_collisions link1="l_link6" link2="l_link7" reason="Adjacent"/>
+
+        <disable_collisions link1="l_link5" link2="l_right_finger_tip" reason="Never"/>
+        <disable_collisions link1="l_link6" link2="l_right_finger_tip" reason="Never"/>
+        <disable_collisions link1="l_link7" link2="l_right_finger_tip" reason="Never"/>
+    </xacro:macro>
+</robot>

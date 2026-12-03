@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- 启动机械臂控制节点 -->
+  <include file="$(dirname)/moveit_control.launch" pass_all_args="true" >
+    <arg name="dual_type" value="left" />
+  </include>
+  
+  <!-- 启动yolov5图像识别 -->
+  <!-- <node pkg="rs_yolo" name="rs_yolo" type="rstest.py" output="screen">
+  </node> -->
+
+  <node pkg="rs_yolo" name="rs_yolo" type="orbbectest.py" output="screen">
+  </node>
+
+ <!-- <include file="$(find orbbec_camera)/launch/femto_bolt.launch" >
+  </include> -->
+
+  <rosparam file="$(find dual_arm_robot)/config/bulb_and_realsense.yaml" command="load" />
+
+  <!-- Launch MoveIt planning-->
+  <node name="bulb_demo" pkg="dual_arm_robot" type="bulb" respawn="false" output="screen">
+  </node>
+</launch>

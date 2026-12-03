@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<launch>
+    <include file="$(find easy_handeye)/launch/publish.launch" >
+        <arg name="namespace_prefix" default="rizon_handeyecalibration_right" />
+        <arg name="eye_on_hand" value="false" />
+    </include>
+
+    <!-- <node pkg="tf" type="static_transform_publisher" name="link1_broadcaster" args="0.9974692900893442 0.445359821448127 -0.011809138019983317 0.3208862750575224 -0.6501835092109156 -0.6122670115828928 0.31531335106087943 base_link camera_link1 100" /> -->
+
+                                                                                             <!--    qw: 0.31531335106087943
+                                                                                                qx: 0.3208862750575224
+                                                                                                qy: -0.6501835092109156
+                                                                                                qz: -0.6122670115828928
+                                                                                                x: 0.9974692900893442
+                                                                                                y: 0.445359821448127
+                                                                                                z: -0.011809138019983317 -->
+
+
+</launch>

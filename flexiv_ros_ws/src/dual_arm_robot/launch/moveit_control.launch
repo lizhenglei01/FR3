@@ -1,0 +1,89 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- Launch real-robot control -->
+  <!-- <arg name="ID" default="1"/>  0表示左臂，１表示右臂 -->
+  <!-- 可选rizon4 或者 rizon4mr -->
+
+  <!-- 三种机械臂类型 left right dual -->
+  <arg name="dual_type" default="dual"/>
+  <arg name="dual_mode" default="separate"/>
+
+  <!-- 字符串的标准判断 -->
+  <!-- <arg if="$(eval arg('dual_type') == 'left')" name="ID" value="0"/> -->
+  <arg if="$(eval arg('dual_type') == 'left')" name="use_left" value="true"/>
+  <arg if="$(eval arg('dual_type') == 'left')" name="use_right" value="false"/>
+
+
+  <!-- <arg if="$(eval arg('dual_type') == 'right')" name="ID" value="1"/> -->
+  <arg if="$(eval arg('dual_type') == 'right')" name="use_left" value="false"/>
+  <arg if="$(eval arg('dual_type') == 'right')" name="use_right" value="true"/>
+
+  <!-- <arg if="$(eval arg('dual_type') == 'dual')" name="ID" value="2"/> -->
+  <arg if="$(eval arg('dual_type') == 'dual')" name="use_left" value="true"/>
+  <arg if="$(eval arg('dual_type') == 'dual')" name="use_right" value="true"/>
+
+
+
+  <!-- 左臂的配置 -->
+  <!-- <arg unless="$(arg ID)" name="rizon_type" default="rizon4"/> -->
+
+
+  <!-- 发布相机到机械臂的静态坐标 -->
+  <include if="$(arg use_right)" file="$(find easy_handeye)/launch/publish.launch" >
+      <arg name="namespace_prefix" default="rizon_handeyecalibration_right" />
+      <arg name="eye_on_hand" value="false" />
+  </include>
+
+  <!-- 发布眼在手上相机到机械臂的静态坐标 -->
+  <!-- <include if="$(arg use_right)" file="$(find easy_handeye)/launch/publish.launch" >
+      <arg name="namespace_prefix" default="calculated" />
+      <arg name="eye_on_hand" value="true" />
+  </include> -->
+
+  <!-- 发布相机到机械臂的静态坐标 -->
+  <include unless="$(arg use_right)" file="$(find easy_handeye)/launch/publish.launch" >
+      <arg name="namespace_prefix" default="rizon_handeyecalibration_left" />
+      <arg name="eye_on_hand" value="false" />
+  </include>
+
+
+
+
+  <!-- 右臂的配置 -->
+  <!-- <arg     if="$(arg ID)" name="rizon_type" default="rizon4mr"/> -->
+
+
+  <!-- 仿真机械臂ip -->
+  <!-- <arg name="robot_ip" default="127.0.0.1"/> -->
+
+  <arg name="local_ip" default="192.168.2.200"/>
+  <!-- <arg name="robot_ip" default="192.168.2.101"/> -->
+
+  <include file="$(find flexiv_bringup)/launch/rizon_control.launch" pass_all_args="true" >
+    <arg name="use_rviz" value="false" />
+    <arg name="dual_mode" value="$(arg dual_mode)" />
+    <arg name="dual_type" value="$(arg dual_type)"/>
+  </include>
+
+  <!-- Launch MoveIt -->
+  <include file="$(find flexiv_moveit_config)/launch/moveit_planning_execution.launch" pass_all_args="true">
+    <!-- robot description is loaded by rizon_control.launch -->
+    <arg name="load_robot_description" value="false" />
+    <!-- MoveItSimpleControllerManager provides ros_control's JointTrajectory controllers -->
+    <arg name="moveit_controller_manager" value="simple" />
+    <arg name="use_rviz" value="false" />
+  </include>
+
+  <!-- Launch Rviz -->
+  <arg name="debug" default="false" />
+  <arg unless="$(arg debug)" name="launch_prefix" value="" />
+  <arg     if="$(arg debug)" name="launch_prefix" value="gdb --ex run --args" />
+
+  <arg name="rviz_config" default="$(dirname)/moveit.rviz"/>
+  <arg name="command_args" default="-d $(arg rviz_config)" />
+
+  <node name="$(anon rviz)_rizon" launch-prefix="$(arg launch_prefix)" pkg="rviz" type="rviz" respawn="false"
+        args="$(arg command_args)" output="screen">
+  </node>
+
+</launch>

@@ -1,0 +1,49 @@
+controller_list:
+  #使用关节位置控制时请取消注释
+  - name: right_arm/r_position_joint_trajectory_controller
+    action_ns: follow_joint_trajectory
+    type: FollowJointTrajectory
+    default: True
+    joints:
+      - r_joint1
+      - r_joint2
+      - r_joint3
+      - r_joint4
+      - r_joint5
+      - r_joint6
+      - r_joint7
+
+  #使用关节阻抗控制时请注释
+  # - name: right_arm/r_joint_impedance_controller
+  #   action_ns: follow_joint_trajectory
+  #   type: FollowJointTrajectory
+  #   default: True
+  #   joints:
+  #     - r_joint1
+  #     - r_joint2
+  #     - r_joint3
+  #     - r_joint4
+  #     - r_joint5
+  #     - r_joint6
+  #     - r_joint7
+
+      
+  # - name: finger_width_controller
+  #   action_ns: follow_joint_trajectory
+  #   type: FollowJointTrajectory
+  #   default: True
+  #   joints:
+  #     - finger_width_joint
+
+# finger_width_controller:
+#   type: "flexiv_controllers/GravController"
+#   joint_name: "finger_width_joint"
+
+
+
+  # - name: grav_position_controllers
+  #   action_ns: follow_joint_trajectory
+  #   type: FollowJointTrajectory
+  #   default: True
+  #   joints:
+  #     []

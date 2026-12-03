@@ -1,0 +1,18 @@
+parameters:
+  eye_on_hand: false
+  freehand_robot_movement: false
+  move_group: r_rizon_arm
+  move_group_namespace: /
+  namespace: /rizon_handeyecalibration_eye_on_base/
+  robot_base_frame: rr_base_link
+  robot_effector_frame: r_flange
+  tracking_base_frame: camera_link
+  tracking_marker_frame: camera_marker
+transformation:
+  qw: 0.6182731405347952
+  qx: -0.6170490193874162
+  qy: 0.34798759675095414
+  qz: -0.3404312909733251
+  x: 0.1982419603345223
+  y: 0.4918957099315109
+  z: -0.13536232200492293
