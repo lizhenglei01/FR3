@@ -1,0 +1,19 @@
+{
+  "example_only": true,
+  "arm": "left",
+  "frame": "left_base",
+  "start_tcp": {
+    "position_m": [0.42, 0.04, 0.32],
+    "quaternion_xyzw": [1, 0, 0, 0]
+  },
+  "object_position_m": [0.48, 0.08, 0.16],
+  "grasp_offset_base_m": [0, 0, 0.01],
+  "place_point_m": [0.48, -0.06, 0.17],
+  "up_direction_base": [0, 0, 1],
+  "tcp_to_grasp_point_m": [0, 0, 0.04],
+  "clearance_m": 0.08,
+  "tcp_min_m": [0.38, -0.12, 0.19],
+  "tcp_max_m": [0.54, 0.14, 0.38],
+  "grasp_width_range_m": [0.02, 0.04],
+  "max_force_delta_n": 12
+}

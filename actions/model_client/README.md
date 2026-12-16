@@ -31,3 +31,53 @@ python3 client.py --server-ip 10.100.100.6 --arm left --object-file /path/to/obj
 `--source mock` 可运行原来的全模拟通信检查。`--count 0` 持续发送，Ctrl+C 退出。`机械臂通讯/client.py` 使用同一份客户端实现。
 
 客户端读取反馈、发送观测并打印模型动作。夹爪 `maxWidth=0` 时启动日志会说明开口反馈尚未确认，仍发送 RDK 返回的开口值。TCP 或夹爪数值无效时，程序会等待 `--state-timeout` 指定的秒数，超时后输出控制柜的急停与就绪状态。启动 RDK 客户端前需结束占用同一控制柜的其他 RDK/ROS 控制进程。
+
+## 实机自动抓取示范
+
+`pick_demo.py` 使用已登记的单侧 Flexiv 和 Grav。它固定 TCP 朝向，生成抬高、对准、下降、闭合和抬起动作。任务提供放置点时，还会搬运、松开并退回上方。
+以下命令在 FR3 项目根目录运行。
+
+```bash
+python3 -m actions.model_client.pick_demo actions/model_client/pick_demo.example.json
+```
+
+这个命令只计算和打印轨迹，可以在普通 Python 3 环境运行。示例坐标仅供预览。实机执行使用机器人电脑的 Python 3.8 或 `piano` 环境。
+先把夹爪示教到朝向桌面的起始姿态，停稳后读取活动 TCP：
+
+```bash
+python3 -m actions.model_client.pick_demo --read-tcp left
+```
+
+将示例另存为现场任务文件，删除其中的 `example_only`，用现场数据填写以下字段。
+
+| 字段 | 填写内容 |
+| --- | --- |
+| `arm`、`frame` | 左臂用 `left`、`left_base`，右臂用 `right`、`right_base` |
+| `start_tcp` | 读回的活动 TCP 位置（米）和 `xyzw` 四元数 |
+| `object_position_m` | 在同一实机基座坐标系中测得的物体位置，也可每次用 `--object-position-m X Y Z` 指定 |
+| `grasp_offset_base_m` | 从物体位置到抓取点的基座坐标偏移，可省略 |
+| `tcp_to_grasp_point_m` | 从活动 TCP 到手指夹持中心的偏移，表示在 TCP 自身坐标系中 |
+| `up_direction_base` | 实机基座坐标中垂直桌面向上的单位向量，侧装时用标定结果 |
+| `tcp_min_m`、`tcp_max_m` | 已确认可以通行的 TCP 工作范围 |
+| `clearance_m` | 物体上方的抬升余量 |
+| `grasp_width_range_m` | 现场测得的夹稳时 Grav 开口范围 |
+| `max_force_delta_n` | 相对起点的外力变化上限 |
+| `place_point_m` | 可选的释放点，填写考虑了工件高度后夹持中心应到达的基座坐标 |
+
+预览现场任务，核对起点、桌面上方方向和各段路径后，在机器人电脑执行：
+
+```bash
+python3 -m actions.model_client.pick_demo pick_job.json --execute --output pick_demo.jsonl
+```
+
+桌面、夹具和放置点固定时，可复用同一个任务模板里的 `start_tcp`。每次重新示范前，把机械臂回到示教起点并停稳，然后在命令里传这一次的物体坐标，单位为米：
+
+```bash
+python3 -m actions.model_client.pick_demo pick_job.json --object-position-m X Y Z --execute
+```
+
+未指定 `--output` 时，每次实机执行会在模板旁生成一份带时间戳的 JSONL。
+
+执行依赖现场确认工作区内的通行路径。程序检查 TCP 坐标范围、实测起点和夹持开口；规划阶段只计算分段目标点。
+JSONL 记录时间戳、指令、TCP、夹爪和外力反馈。动作完成表示该次序列走完，物体最终位置仍由现场观测确认。
+普通放置使用一个目标点。Square 套柱需要额外标定插柱位姿、螺母孔相对夹爪的位姿和接触阶段。
