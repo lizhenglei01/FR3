@@ -1,0 +1,14 @@
+std_msgs/Header header
+string serial
+bool ready
+bool stopped
+float64[] q_min
+float64[] q_max
+float64[] q
+float64[] dq
+float64[] tcp_wxyz
+float64[] flange_wxyz
+float64[] wrench_base
+float64 width
+float64 max_width
+bool gripper_moving

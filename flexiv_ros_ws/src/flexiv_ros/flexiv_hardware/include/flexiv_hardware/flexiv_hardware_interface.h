@@ -27,6 +27,7 @@
 #include <geometry_msgs/Wrench.h>
 #include <geometry_msgs/Pose.h>
 #include <flexiv_msgs/GravCommand.h>
+#include <flexiv_msgs/PickFeedback.h>
 
 // Flexiv
 #include "flexiv/Robot.hpp"
@@ -304,6 +305,9 @@ protected:
     std::atomic<bool> velocity_controller_running_;
     std::atomic<bool> effort_controller_running_;
     std::atomic<bool> controllers_initialized_;
+
+    ros::WallTime next_pick_feedback_;
+    std::unique_ptr<realtime_tools::RealtimePublisher<flexiv_msgs::PickFeedback>> pick_feedback_;
 
     // Publisher
     std::unique_ptr<realtime_tools::RealtimePublisher<geometry_msgs::Wrench>>

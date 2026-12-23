@@ -61,6 +61,13 @@ bool FlexivHardwareInterface::init(
     }
     initROSInterfaces(robot_hw_nh);
 
+    pick_feedback_.reset(new realtime_tools::RealtimePublisher<flexiv_msgs::PickFeedback>(
+        root_nh, "pick_feedback", 1));
+    const auto info = robot_->info();
+    pick_feedback_->msg_.serial = info.serialNum;
+    pick_feedback_->msg_.q_min = info.qMin;
+    pick_feedback_->msg_.q_max = info.qMax;
+
     // Publisher
     ext_wrench_in_tcp_pub_.reset(
         new realtime_tools::RealtimePublisher<geometry_msgs::Wrench>(
@@ -243,6 +250,11 @@ void FlexivHardwareInterface::enforceLimits(const ros::Duration& period)
 
 // mode1: grasp, mode0: move
 void FlexivHardwareInterface::gravCommandCallback(const flexiv_msgs::GravCommand::ConstPtr& msg) {
+    if (!use_grav || !gripper_) return;
+    if (msg->control_mode == 2) {
+        gripper_->stop();
+        return;
+    }
     if(msg->control_mode){
         ROS_INFO_STREAM("grasp force: " << msg->commands[0]);
         gripper_->grasp(msg->commands[0]);
@@ -336,6 +348,26 @@ void FlexivHardwareInterface::read(
         tcp_pose_ = robot_states.tcpPose;
     }
 
+    const auto now = ros::WallTime::now();
+    if (now >= next_pick_feedback_ && pick_feedback_->trylock()) {
+        auto& msg = pick_feedback_->msg_;
+        msg.header.stamp = ros::Time::now();
+        msg.ready = use_grav && position_controller_running_ && robot_->isConnected()
+            && robot_->isEstopReleased() && !robot_->isRecoveryState() && !robot_->isFault()
+            && robot_->isOperational(false) && robot_->getMode() == flexiv::Mode::RT_JOINT_POSITION
+            && robot_states.q.size() == num_joints_;
+        msg.stopped = robot_->isStopped();
+        msg.q = robot_states.q;
+        msg.dq = robot_states.dq;
+        msg.tcp_wxyz = robot_states.tcpPose;
+        msg.flange_wxyz = robot_states.flangePose;
+        msg.wrench_base = robot_states.extWrenchInBase;
+        msg.width = gripper_states.width;
+        msg.max_width = gripper_states.maxWidth;
+        msg.gripper_moving = gripper_states.isMoving;
+        pick_feedback_->unlockAndPublish();
+        next_pick_feedback_ = now + ros::WallDuration(0.02);
+    }
     publishExternalWrench();
     publishForceTorqueSensorState();
     publishTcpPose();

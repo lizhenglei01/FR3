@@ -93,6 +93,9 @@ target_link_libraries(flexiv_hardware_interface_node
   ${catkin_LIBRARIES}
 )
 
+add_dependencies(flexiv_hardware_interface ${catkin_EXPORTED_TARGETS})
+add_dependencies(flexiv_hardware_interface_node ${catkin_EXPORTED_TARGETS})
+
 # INSTALL
 install(
   TARGETS
