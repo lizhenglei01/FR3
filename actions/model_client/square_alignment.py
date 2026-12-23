@@ -77,6 +77,9 @@ class SquareAlignment:
         self.max_skew = finite_number(data.get("object_max_skew_s", 0.05), "object_max_skew_s")
         if self.max_skew <= 0:
             raise ValueError("object_max_skew_s 必须大于 0")
+        self.eef_from_nut = None
+        self.attached = False
+        self.world_from_nut = None
 
     @classmethod
     def from_file(cls, path, arm):
@@ -93,9 +96,13 @@ class SquareAlignment:
         if skew > self.max_skew:
             raise ValueError(f"SquareNut 与机械臂观测相差 {skew:.3f} s，上限 {self.max_skew:g} s")
 
-        world_from_nut = pose_from_json(square_nut, "SquareNut")
+        observed_world_from_nut = pose_from_json(square_nut, "SquareNut")
         world_from_eef = compose(compose(self.world_from_base, base_from_flange), self.flange_from_eef)
-        eef_from_nut = compose(inverse(world_from_eef), world_from_nut)
+        if self.attached:
+            self.world_from_nut = compose(world_from_eef, self.eef_from_nut)
+        else:
+            self.world_from_nut = observed_world_from_nut
+        eef_from_nut = compose(inverse(world_from_eef), self.world_from_nut)
         position, quat = world_from_eef
         # All Round 1 end-effector quaternions lie in the positive-x hemisphere.
         if quat[0] < 0:
@@ -111,7 +118,22 @@ class SquareAlignment:
             "robot0_eef_pos": position,
             "robot0_eef_quat": quat,
             "robot0_gripper_qpos": [finger_qpos, -finger_qpos],
-            "object": [
-                *world_from_nut[0], *world_from_nut[1], *relative_position, *relative_quat,
-            ],
+            "object": [*self.world_from_nut[0], *self.world_from_nut[1], *relative_position, *relative_quat],
         }
+
+    def set_grasped(self, world_from_eef, world_from_nut, gripper, bind_on_close_cmd=False):
+        """Bind a confirmed grasp or an explicitly requested command-based estimate."""
+        if not gripper.get("feedback_valid") or (gripper.get("is_moving") and not bind_on_close_cmd):
+            raise ValueError("夹爪反馈无效，或默认反馈模式下仍在运动")
+        if gripper.get("grasp_confirmed") is not True and not bind_on_close_cmd:
+            raise ValueError("缺少执行器依据连续稳定反馈确认抓稳")
+        if not bind_on_close_cmd and not self.closed_width < gripper.get("width_m", math.inf) < self.open_width:
+            raise ValueError("夹爪实测开口不在标定夹稳范围，不能绑定螺母")
+        self.eef_from_nut = compose(inverse(world_from_eef), world_from_nut)
+        self.world_from_nut = world_from_nut
+        self.attached = True
+
+    def release(self):
+        """Detach at the current world pose; later grasp requires a new set_grasped call."""
+        self.attached = False
+        self.eef_from_nut = None

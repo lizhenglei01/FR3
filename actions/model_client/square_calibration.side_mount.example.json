@@ -1,0 +1,24 @@
+{
+  "example_only": true,
+  "arm": "left",
+  "world_from_base": {
+    "position_m": [0.0, 0.0, 0.0],
+    "quaternion_xyzw": [-0.7933533403, 0.0, 0.0, 0.6087614290],
+    "basis": "Origin at left base after subtracting simulated MOUNT_POS, world +X -105 degrees"
+  },
+  "flange_from_eef": {
+    "position_m": [0.0, 0.0, 0.0],
+    "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0],
+    "basis": "placeholder identity only; unknown measured flange-to-eef/TCP transform, replace before use"
+  },
+  "gripper_width_m": {
+    "closed": 0.025,
+    "open": 0.080,
+    "basis": "illustrative example range only; unknown measured Grav stable-grasp range"
+  },
+  "grasp_width_m": [0.030, 0.060],
+  "grasp_width_basis": "illustrative nonzero interior interval only; replace with measured object-held width range",
+  "grasp_stable_frames": 3,
+  "object_max_skew_s": 0.05,
+  "object_max_skew_basis": "example synchronization tolerance; validate tracker and robot clock alignment"
+}

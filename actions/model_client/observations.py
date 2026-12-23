@@ -44,13 +44,25 @@ def gripper_feedback(gripper_states):
         state = "open"
     else:
         state = "partial"
-    return {
+    feedback = {
         "state": state,
         "feedback_valid": valid,
         "width_m": width,
         "max_width_m": max_width,
         "is_moving": bool(gripper_states.isMoving),
     }
+    # Some Grav/RDK builds expose measured finger force; older bindings do not.
+    # Preserve absence as None so callers never treat a command limit as measured contact.
+    force = getattr(gripper_states, "force", None)
+    if force is None:
+        force = getattr(gripper_states, "forceN", None)
+    if force is not None:
+        if type(force) not in (int, float) or not math.isfinite(force) or force < 0:
+            raise ValueError("Grav force feedback invalid")
+        feedback["force_n"] = float(force)
+    else:
+        feedback["force_n"] = None
+    return feedback
 
 
 def tcp_offset_in_flange(robot_states):
@@ -73,20 +85,24 @@ def tcp_offset_in_flange(robot_states):
             for axis in zip(*rotation)]
 
 
+def rdk_pose_xyzw(pose_wxyz, label):
+    pose = list(pose_wxyz)
+    if len(pose) != 7 or not all(math.isfinite(value) for value in pose):
+        raise ValueError(f"RDK 未提供有效的 7 维{label}位姿")
+    norm = math.hypot(*pose[3:])
+    if abs(norm - 1.0) > 0.01:
+        raise ValueError(f"RDK {label}四元数无效")
+    return pose[:3], [value / norm for value in pose[4:] + [pose[3]]]
+
+
 def robot_observation(robot_states, gripper_states):
     """Convert base-frame TCP [xyz, wxyz] and opening width in metres."""
-    pose = list(robot_states.tcpPose)
-    if len(pose) != 7 or not all(math.isfinite(value) for value in pose):
-        raise ValueError("RDK 未提供有效的 7 维 TCP 位姿")
-    quaternion_norm = math.sqrt(sum(value * value for value in pose[3:]))
-    if abs(quaternion_norm - 1.0) > 0.01:
-        raise ValueError("RDK TCP 四元数无效")
+    position, quaternion_xyzw = rdk_pose_xyzw(robot_states.tcpPose, "TCP")
     width = gripper_feedback(gripper_states)["width_m"]
-    quaternion_xyzw = pose[4:] + [pose[3]]
     return {
-        "robot0_eef_pos": pose[:3],
+        "robot0_eef_pos": position,
         # The existing robosuite-style client uses [qx, qy, qz, qw].
-        "robot0_eef_quat": [value / quaternion_norm for value in quaternion_xyzw],
+        "robot0_eef_quat": quaternion_xyzw,
         # Map total opening to symmetric signed finger displacements.
         "robot0_gripper_qpos": [width / 2, -width / 2],
     }
@@ -126,8 +142,8 @@ class FlexivObservationSource:
                         ) from exc
                     time.sleep(0.1)
             print(
-                f"机械臂 TCP 反馈已就绪，使用 {self.arm} 基座坐标系（米），"
-                "四元数顺序 xyzw，夹爪使用 [width/2, -width/2]（米）",
+                f"机械臂原始反馈已就绪，TCP 在 {self.arm} 基座坐标系下（米），"
+                "四元数顺序 xyzw",
                 flush=True,
             )
             offset = tcp_offset_in_flange(self.robot_states)
@@ -135,8 +151,8 @@ class FlexivObservationSource:
             print(f"夹爪开合反馈 {self.gripper_status}", flush=True)
             if self.gripper_states.maxWidth == 0:
                 print(
-                    "当前夹爪 maxWidth=0，将发送 RDK 返回的开口值 "
-                    f"width={self.gripper_states.width} m；此值尚不能确认实际夹爪开口",
+                    f"当前夹爪 maxWidth=0，RDK 返回的 width={self.gripper_states.width} m "
+                    "尚不能确认实际夹爪开口",
                     flush=True,
                 )
             return self
@@ -148,10 +164,14 @@ class FlexivObservationSource:
         if not self.robot.isConnected():
             raise ConnectionError(f"{self.arm} 机械臂连接已断开")
         self.robot.getRobotStates(self.robot_states)
+        self.pose_timestamp = time.time()
         self.gripper.getGripperStates(self.gripper_states)
         observation = robot_observation(self.robot_states, self.gripper_states)
         self.gripper_status = gripper_feedback(self.gripper_states)
         return observation
+
+    def flange_pose(self):
+        return rdk_pose_xyzw(self.robot_states.flangePose, "法兰")
 
     def close(self):
         if self.robot is not None:
