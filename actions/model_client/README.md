@@ -40,7 +40,7 @@ python3.8 client.py --live-dry-run --source flexiv --arm left \
 
 ## 执行限制
 
-执行时必须提供匹配手臂的标定及物体文件。仅接受 `example_only: false` 且 `verified: true` 的已核准标定。请先实测工具变换、开合宽度和夹稳区间，核对外力与限位阈值、活动 TCP、控制模式及 Grav 行为。执行器要求控制器已处于 NRT Cartesian Motion Force 模式。默认须连续收到稳定的夹稳宽度反馈才绑定。执行时 `--bind-on-close-cmd` 依据发出的合爪命令估计随动，跳过夹稳宽度和稳定帧检查，可能空夹误绑。它不跳过标定或运动保护。
+执行时必须提供匹配手臂的标定及物体文件。仅接受 `example_only: false` 且 `verified: true` 的已核准标定。请先实测工具变换、开合宽度和夹稳区间，核对外力与限位阈值、活动 TCP、控制模式及 Grav 行为。RDK 的夹爪力反馈带符号，正数表示张开力，负数表示闭合力。抓稳接触阈值按力值绝对值判断。执行器要求控制器已处于 NRT Cartesian Motion Force 模式。默认须连续收到稳定的夹稳宽度反馈才绑定。执行时 `--bind-on-close-cmd` 依据发出的合爪命令估计随动，跳过夹稳宽度和稳定帧检查，可能空夹误绑。它不跳过标定或运动保护。
 
 ## 使用 MoveIt 执行左臂抓取
 

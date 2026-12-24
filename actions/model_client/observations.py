@@ -57,8 +57,9 @@ def gripper_feedback(gripper_states):
     if force is None:
         force = getattr(gripper_states, "forceN", None)
     if force is not None:
-        if type(force) not in (int, float) or not math.isfinite(force) or force < 0:
+        if type(force) not in (int, float) or not math.isfinite(force):
             raise ValueError("Grav force feedback invalid")
+        # RDK uses a signed value: positive opens the fingers, negative closes them.
         feedback["force_n"] = float(force)
     else:
         feedback["force_n"] = None

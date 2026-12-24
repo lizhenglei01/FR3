@@ -179,7 +179,7 @@ class GuardedController:
                             contact_min = self.calibration.get("grasp_contact_force_min_n")
                             force_ok = force is None or (
                                 type(force) in (int, float) and math.isfinite(force)
-                                and (contact_min is None or force >= contact_min)
+                                and (contact_min is None or abs(force) >= contact_min)
                             )
                             in_range = grasp_range[0] <= feedback["width_m"] <= grasp_range[1]
                             grip_stable = grip_stable + 1 if (

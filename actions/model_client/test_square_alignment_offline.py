@@ -11,6 +11,7 @@ import unittest
 from types import SimpleNamespace
 
 from client import run
+from actions.model_client.observations import gripper_feedback
 from actions.model_client.square_alignment import SquareAlignment, compose, inverse, rotate
 from actions.model_client.sirius_control import (GuardedController, calculate_target_eef,
     finite_action, target_pose, world_delta_to_base)
@@ -105,6 +106,29 @@ class OfflineTests(unittest.TestCase):
     def controller(self, source, timeout=0.25):
         return GuardedController(source, SimpleNamespace(Mode=SimpleNamespace(NRT_CARTESIAN_MOTION_FORCE="ok")),
                                  self.cal_data, timeout_s=timeout)
+
+    def test_rdk_gripper_force_is_signed(self):
+        status = SimpleNamespace(width=0.06, maxWidth=0.10, isMoving=False, force=-0.3)
+        self.assertEqual(gripper_feedback(status)["force_n"], -0.3)
+        status.force = 0.3
+        self.assertEqual(gripper_feedback(status)["force_n"], 0.3)
+        status.force = float("nan")
+        with self.assertRaisesRegex(ValueError, "force feedback invalid"):
+            gripper_feedback(status)
+
+    def test_negative_closing_force_meets_contact_threshold(self):
+        source = FakeSource()
+        source_read = source.read
+
+        def read_with_closing_force():
+            observation = source_read()
+            source.gripper_status["force_n"] = -0.3
+            return observation
+
+        source.read = read_with_closing_force
+        self.cal_data["grasp_contact_force_min_n"] = 0.2
+        result = self.controller(source).dispatch([0, 0, 0, 0, 0, 0, 1])
+        self.assertTrue(result["grasp_confirmed"])
 
     def test_side_mount_uses_left_base_as_world_origin(self):
         self.assertEqual(list(self.cal.world_from_base[0]), [0, 0, 0])
