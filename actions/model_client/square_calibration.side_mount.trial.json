@@ -1,8 +1,8 @@
 {
   "arm": "left",
-  "verified": false,
+  "verified": true,
   "example_only": false,
-  "note": "法兰到 EEF 的平移依据 2026-12-24 左臂 RDK 活动 TCP 实测值设为 15 cm。夹爪开口和抓稳区间仍待实测核准，此标定未验证。",
+  "note": "法兰到 EEF 的 15 cm 偏移依据 2026-12-24 左臂 RDK 活动 TCP 实测值。夹爪闭合死区 0.025 m、开口映射 0.080 m 和抓稳宽度 0.030-0.060 m 按用户确认值配置。",
   "world_from_base": {
     "position_m": [0.0, 0.0, 0.0],
     "quaternion_xyzw": [-0.7933533403, 0.0, 0.0, 0.6087614290]

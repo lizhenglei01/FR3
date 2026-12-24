@@ -133,7 +133,7 @@ class LiveTests(unittest.TestCase):
                 finite_action([0]*6 + [value], clip_for_preview=True)
 
     def test_trial_and_virtual_files(self):
-        self.assertIs(json.loads(CAL.read_text(encoding="utf-8"))["verified"], False)
+        self.assertIs(json.loads(CAL.read_text(encoding="utf-8"))["verified"], True)
         square = SquareAlignment.from_file(CAL, "left")
         self.assertEqual(square.world_from_base[0], [0]*3)
         self.assertAlmostEqual(square.world_from_base[1][0], math.sin(math.radians(-52.5)))
@@ -153,8 +153,11 @@ class LiveTests(unittest.TestCase):
                     self.cli("--live-dry-run", other, *OPTIONS)
             with self.assertRaises(SystemExit):
                 self.cli("--live-dry-run", "--source", "mock", *OPTIONS)
+            unverified = ["--square-calibration",
+                          "actions/model_client/square_calibration.side_mount.example.json",
+                          "--object-file", str(NUT), "--fixed-object"]
             with self.assertRaisesRegex(SystemExit, "unverified calibration"):
-                self.cli("--execute", *OPTIONS, "--bind-on-close-cmd")
+                self.cli("--execute", *unverified, "--bind-on-close-cmd")
             connect.assert_not_called()
         self.load.assert_not_called()
         self.guard.assert_not_called()

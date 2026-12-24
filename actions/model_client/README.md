@@ -31,7 +31,7 @@ python3.8 client.py --live-dry-run --source flexiv --arm left \
   --object-file actions/model_client/square_nut_virtual.json --fixed-object --bind-on-close-cmd
 ```
 
-- 试用文件的 `verified` 为 `false`，尝试执行会在连接前被拒绝。法兰局部 +Z 方向 15 cm 依据 2026-12-24 左臂 RDK 活动 TCP 反馈设置，不叠加控制柜 TCP。夹爪开口与抓稳区间仍待现场测量。
+- 侧装试用标定的 `verified` 按用户确认设为 `true`。法兰局部 +Z 方向 15 cm 依据 2026-12-24 左臂 RDK 活动 TCP 反馈设置，不叠加控制柜 TCP。夹爪闭合死区 0.025 m、开口映射 0.080 m 和抓稳宽度 0.030-0.060 m 为用户认可配置。
 - 每帧按实测法兰和标定计算末端位姿。世界原点为左臂基座，基座到世界绕 X 轴旋转 −105°。实测开口按标定范围线性映射并限制到 Panda 双指行程。`maxWidth=0` 时拒绝构造观测。发送的四项观测共 23 维，顶层另附 `gripper_state`。
 - 虚拟螺母在 `square_world` 中平放于 `[0.45, 0.17, -0.31]` m。文件时间戳为占位值，`--fixed-object` 仅在内存中同步到本帧采样。实时跟踪时去掉此参数并提供同一时基的位姿，超过 `object_max_skew_s` 拒绝该帧。
 - 只读时 `--bind-on-close-cmd` 按合爪预测在内存中绑定虚拟螺母，随实测末端移动，松爪预测解除绑定。它不代表已抓稳。没有实测移动时不会沿预测轨迹推进，去掉此选项可始终使用文件位姿。
@@ -40,7 +40,7 @@ python3.8 client.py --live-dry-run --source flexiv --arm left \
 
 ## 执行限制
 
-执行时必须提供匹配手臂的标定及物体文件。仅接受 `example_only: false` 且 `verified: true` 的已核准标定。请先实测工具变换、开合宽度和夹稳区间，核对外力与限位阈值、活动 TCP、控制模式及 Grav 行为。RDK 的夹爪力反馈带符号，正数表示张开力，负数表示闭合力。抓稳接触阈值按力值绝对值判断。执行器要求控制器已处于 NRT Cartesian Motion Force 模式。默认须连续收到稳定的夹稳宽度反馈才绑定。执行时 `--bind-on-close-cmd` 依据发出的合爪命令估计随动，跳过夹稳宽度和稳定帧检查，可能空夹误绑。它不跳过标定或运动保护。
+执行时必须提供匹配手臂的标定及物体文件。仅接受 `example_only: false` 且 `verified: true` 的用户确认标定。还需核对外力与限位阈值、控制模式及 Grav 行为。RDK 的夹爪力反馈带符号，正数表示张开力，负数表示闭合力。抓稳接触阈值按力值绝对值判断。执行器要求控制器已处于 NRT Cartesian Motion Force 模式。默认须连续收到稳定的夹稳宽度反馈才绑定。执行时 `--bind-on-close-cmd` 依据发出的合爪命令估计随动，跳过夹稳宽度和稳定帧检查，可能空夹误绑。它不跳过标定或运动保护。
 
 ## 使用 MoveIt 执行左臂抓取
 
