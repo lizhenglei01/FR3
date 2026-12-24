@@ -11,7 +11,7 @@ import uuid
 from actions.model_client.observations import FlexivObservationSource, ROBOT_IPS
 from actions.model_client.square_alignment import SquareAlignment, compose
 from actions.model_client.sirius_control import (
-    DEFAULT_ROTATION_LIMIT_RAD, DEFAULT_TRANSLATION_LIMIT_M, GuardedController,
+    DEFAULT_FORCE_LIMIT_N, DEFAULT_ROTATION_LIMIT_RAD, DEFAULT_TRANSLATION_LIMIT_M, GuardedController,
     calculate_target_eef, finite_action, require_verified_calibration,
 )
 
@@ -254,7 +254,9 @@ def run(args, dependencies=None):
             return
         from actions.model_client.observations import load_rdk
         calibration["bind_on_close_cmd"] = args.bind_on_close_cmd
-        controller = GuardedController(robot_source, load_rdk(), calibration)
+        print(f"执行外力上限 {args.max_external_force_n:g} N", flush=True)
+        controller = GuardedController(robot_source, load_rdk(), calibration,
+                                       force_limit_n=args.max_external_force_n)
         _run_loop(args, robot_source, policy, controller, square)
 
 
@@ -271,6 +273,8 @@ def main():
     parser.add_argument("--robot-ip", help="覆盖所选机械臂的控制柜 IP")
     parser.add_argument("--local-ip", default="192.168.2.200", help="连接机械臂的本机接口 IP")
     parser.add_argument("--state-timeout", type=float, default=5.0, help="等待实机反馈就绪的超时（秒）")
+    parser.add_argument("--max-external-force-n", type=float, default=DEFAULT_FORCE_LIMIT_N, metavar="N",
+                        help="实机执行时外力向量模长上限，单位 N，默认 40")
     parser.add_argument("--object-file", help="每帧读取的物体 JSON，Square 标定模式接受带时间戳的 SquareNut 世界位姿")
     parser.add_argument("--fixed-object", action="store_true",
                         help="把 object-file 视为固定初始螺母位姿，并在内存中同步到每帧观测时间")
@@ -288,6 +292,7 @@ def main():
         or not math.isfinite(args.interval) or args.interval < 0
         or not math.isfinite(args.timeout) or args.timeout <= 0
         or not math.isfinite(args.state_timeout) or args.state_timeout <= 0
+        or not math.isfinite(args.max_external_force_n) or args.max_external_force_n <= 0
     ):
         parser.error("请检查端口、发送次数、间隔和超时")
     if args.square_calibration and (args.source != "flexiv" or not args.object_file):

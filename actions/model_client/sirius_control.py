@@ -7,6 +7,7 @@ from actions.model_client.square_alignment import multiply_quaternions, conjugat
 
 DEFAULT_TRANSLATION_LIMIT_M = 0.01
 DEFAULT_ROTATION_LIMIT_RAD = 0.1
+DEFAULT_FORCE_LIMIT_N = 40.0
 ACTION_BOUND_TOLERANCE = 1e-3
 
 
@@ -67,13 +68,15 @@ def calculate_target_eef(current_eef_base, action, world_from_base_quat,
 class GuardedController:
     def __init__(self, source, rdk, calibration, max_translation_m=DEFAULT_TRANSLATION_LIMIT_M,
                  max_rotation_rad=DEFAULT_ROTATION_LIMIT_RAD,
-                 timeout_s=1.0, force_limit_n=20.0):
+                 timeout_s=1.0, force_limit_n=DEFAULT_FORCE_LIMIT_N):
         from actions.model_client.square_alignment import pose_from_json
         self.source, self.robot, self.gripper, self.rdk = source, source.robot, source.gripper, rdk
         self.calibration = dict(calibration)
         self.calibration["world_from_base"] = pose_from_json(calibration.get("world_from_base"), "world_from_base")
         self.calibration["flange_from_eef"] = pose_from_json(calibration.get("flange_from_eef"), "flange_from_eef")
         self.max_translation_m, self.max_rotation_rad = max_translation_m, max_rotation_rad
+        if type(force_limit_n) not in (int, float) or not math.isfinite(force_limit_n) or force_limit_n <= 0:
+            raise ValueError("max external force must be a finite positive number")
         self.timeout_s, self.force_limit_n = timeout_s, force_limit_n
         self.gripper_request = None
         stable_frames = calibration.get("grasp_stable_frames", 3)

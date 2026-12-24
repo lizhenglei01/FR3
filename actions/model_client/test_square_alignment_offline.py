@@ -103,9 +103,9 @@ class OfflineTests(unittest.TestCase):
         return SimpleNamespace(execute=execute, count=count, interval=0.0, square_calibration=None,
                                object_file=None, fixed_object=False, print_observation=False)
 
-    def controller(self, source, timeout=0.25):
+    def controller(self, source, timeout=0.25, force_limit_n=40.0):
         return GuardedController(source, SimpleNamespace(Mode=SimpleNamespace(NRT_CARTESIAN_MOTION_FORCE="ok")),
-                                 self.cal_data, timeout_s=timeout)
+                                 self.cal_data, timeout_s=timeout, force_limit_n=force_limit_n)
 
     def test_rdk_gripper_force_is_signed(self):
         status = SimpleNamespace(width=0.06, maxWidth=0.10, isMoving=False, force=-0.3)
@@ -262,7 +262,7 @@ class OfflineTests(unittest.TestCase):
         self.assertTrue(square.attached)
 
     def test_timeout_force_limit_and_joint_limit_stop_and_abort_following_frames(self):
-        for source in (FakeSource(arrive=False), FakeSource(force=25), FakeSource(joint_limit=True)):
+        for source in (FakeSource(arrive=False), FakeSource(force=45), FakeSource(joint_limit=True)):
             policy = FakePolicy([[0.2,0,0,0,0,0,0], [0,0,0,0,0,0,0]])
             with self.assertRaises((TimeoutError, RuntimeError)):
                 run(self.args(execute=True, count=2), {"source":source, "policy":policy,
@@ -270,6 +270,18 @@ class OfflineTests(unittest.TestCase):
             self.assertEqual(len(policy.seen), 1)
             self.assertTrue(source.robot.stopped)
             self.assertTrue(source.gripper.stopped)
+
+    def test_external_force_limit_defaults_to_40_and_accepts_override(self):
+        source = FakeSource(force=35.0)
+        self.controller(source)._safe()
+        with self.assertRaisesRegex(RuntimeError, "external force limit"):
+            self.controller(source, force_limit_n=34.0)._safe()
+        self.assertEqual(source.robot.writes, [])
+
+    def test_external_force_limit_rejects_invalid_values(self):
+        for limit in (0, -1, float("nan"), float("inf"), True):
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, "finite positive"):
+                self.controller(FakeSource(), force_limit_n=limit)
 
     def test_mode_failure_stops_and_does_not_issue_motion(self):
         source = FakeSource(mode="wrong")
