@@ -102,7 +102,8 @@ class LiveTests(unittest.TestCase):
             obs = request["obs"]
             self.assertEqual(obs["robot0_gripper_qpos"], [0.04, -0.04])
             self.assertAlmostEqual(obs["robot0_eef_pos"][0], 0.1*(i+1))
-            self.assertAlmostEqual(obs["robot0_eef_pos"][1], 0.05*math.sin(math.radians(105)))
+            self.assertAlmostEqual(obs["robot0_eef_pos"][1], 0.15*math.sin(math.radians(105)))
+            self.assertAlmostEqual(obs["robot0_eef_pos"][2], 0.15*math.cos(math.radians(105)))
             self.assertEqual(len(obs["object"]), 14)
             self.assertAlmostEqual(obs["object"][0], 0.45 + 0.1*(i-1))
         self.assertEqual(NUT.read_bytes(), original)
@@ -114,7 +115,7 @@ class LiveTests(unittest.TestCase):
             pos, quat = frames[0][key]
             self.assertAlmostEqual(pos[0], 0.2)
             self.assertAlmostEqual(pos[1], step*math.cos(math.radians(105)))
-            self.assertAlmostEqual(pos[2], 0.05 + step*math.sin(math.radians(105)))
+            self.assertAlmostEqual(pos[2], 0.15 + step*math.sin(math.radians(105)))
             self.assertEqual(quat, [0, 0, 0, 1])
         self.assertTrue(frames[-1]["action_clipped"])
         self.assertEqual(frames[-1]["action"][6], -1)
@@ -137,7 +138,7 @@ class LiveTests(unittest.TestCase):
         self.assertEqual(square.world_from_base[0], [0]*3)
         self.assertAlmostEqual(square.world_from_base[1][0], math.sin(math.radians(-52.5)))
         self.assertAlmostEqual(square.world_from_base[1][3], math.cos(math.radians(-52.5)))
-        self.assertEqual(square.flange_from_eef, ([0, 0, 0.05], [0, 0, 0, 1]))
+        self.assertEqual(square.flange_from_eef, ([0, 0, 0.15], [0, 0, 0, 1]))
         nut = json.loads(NUT.read_text(encoding="utf-8"))
         self.assertEqual(nut["frame"], "square_world")
         self.assertEqual(nut["position_m"], [0.45, 0.17, -0.31])

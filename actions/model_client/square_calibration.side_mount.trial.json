@@ -2,13 +2,13 @@
   "arm": "left",
   "verified": false,
   "example_only": false,
-  "note": "首次策略验证暂定值，仅供只读联调。法兰到 EEF 的 5 cm 偏置、夹爪开口和抓稳区间均未实测核准。",
+  "note": "法兰到 EEF 的平移依据 2026-12-24 左臂 RDK 活动 TCP 实测值设为 15 cm。夹爪开口和抓稳区间仍待实测核准，此标定未验证。",
   "world_from_base": {
     "position_m": [0.0, 0.0, 0.0],
     "quaternion_xyzw": [-0.7933533403, 0.0, 0.0, 0.6087614290]
   },
   "flange_from_eef": {
-    "position_m": [0.0, 0.0, 0.05],
+    "position_m": [0.0, 0.0, 0.15],
     "quaternion_xyzw": [0.0, 0.0, 0.0, 1.0]
   },
   "gripper_width_m": {"closed": 0.025, "open": 0.080},

@@ -31,7 +31,7 @@ python3.8 client.py --live-dry-run --source flexiv --arm left \
   --object-file actions/model_client/square_nut_virtual.json --fixed-object --bind-on-close-cmd
 ```
 
-- 试用文件的 `verified` 为 `false`，尝试执行会在连接前被拒绝。法兰局部 +Z 方向 5 cm 是暂定的总偏置，不叠加控制柜 TCP。历史反馈中活动 TCP 距法兰约 15 cm，请对照启动日志核实。夹爪映射暂沿用示例值，需现场测量。
+- 试用文件的 `verified` 为 `false`，尝试执行会在连接前被拒绝。法兰局部 +Z 方向 15 cm 依据 2026-12-24 左臂 RDK 活动 TCP 反馈设置，不叠加控制柜 TCP。夹爪开口与抓稳区间仍待现场测量。
 - 每帧按实测法兰和标定计算末端位姿。世界原点为左臂基座，基座到世界绕 X 轴旋转 −105°。实测开口按标定范围线性映射并限制到 Panda 双指行程。`maxWidth=0` 时拒绝构造观测。发送的四项观测共 23 维，顶层另附 `gripper_state`。
 - 虚拟螺母在 `square_world` 中平放于 `[0.45, 0.17, -0.31]` m。文件时间戳为占位值，`--fixed-object` 仅在内存中同步到本帧采样。实时跟踪时去掉此参数并提供同一时基的位姿，超过 `object_max_skew_s` 拒绝该帧。
 - 只读时 `--bind-on-close-cmd` 按合爪预测在内存中绑定虚拟螺母，随实测末端移动，松爪预测解除绑定。它不代表已抓稳。没有实测移动时不会沿预测轨迹推进，去掉此选项可始终使用文件位姿。
